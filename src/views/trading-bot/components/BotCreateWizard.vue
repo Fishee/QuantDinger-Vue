@@ -16,7 +16,13 @@
       </div>
     </div>
 
-    <a-steps :current="currentStep" class="wizard-steps" size="small">
+    <a-steps
+      :current="currentStep"
+      class="wizard-steps"
+      direction="horizontal"
+      size="small"
+      :responsive="false"
+    >
       <a-step :title="$t('trading-bot.wizard.step1')" />
       <a-step :title="$t('trading-bot.wizard.step2')" />
       <a-step :title="$t('trading-bot.wizard.step3')" />
@@ -1500,20 +1506,24 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
 
   &.is-modal {
     padding: 24px;
-    max-height: 75vh;
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    max-height: 720px;
 
     .wizard-content {
       overflow-y: auto;
-      max-height: calc(75vh - 200px);
+      min-height: 0;
     }
   }
 }
 
 .wizard-header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
@@ -1572,13 +1582,15 @@ export default {
 }
 
 .wizard-steps {
+  flex: 0 0 auto;
   margin-bottom: 28px;
 }
 
 .wizard-content {
-  flex: 1;
-  overflow-y: auto;
+  flex: 1 1 auto;
   min-height: 300px;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .step-panel {
@@ -1615,6 +1627,7 @@ export default {
 
 .wizard-footer {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   padding-top: 20px;
   border-top: 1px solid #f0f0f0;
@@ -1674,5 +1687,124 @@ export default {
 
 .bot-add-item-active {
   background: rgba(82, 196, 26, 0.08);
+}
+
+@media (max-width: 575px) {
+  .bot-create-wizard {
+    &.is-modal {
+      padding: 16px 14px 12px;
+      height: calc(100vh - 16px);
+      height: calc(100dvh - 16px);
+      max-height: none;
+    }
+  }
+
+  .wizard-header {
+    gap: 8px;
+    padding-right: 34px;
+    margin-bottom: 14px;
+
+    .wizard-title {
+      align-items: flex-start;
+      min-width: 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .type-badge {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+  .ai-reason-bar {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .wizard-steps {
+    margin-bottom: 16px;
+  }
+
+  .wizard-content {
+    min-height: 0;
+    padding-right: 2px;
+  }
+
+  .step-panel {
+    max-width: none;
+  }
+
+  .wizard-footer {
+    gap: 10px;
+    padding-top: 12px;
+    margin-top: 12px;
+
+    .ant-btn {
+      min-width: 92px;
+    }
+  }
+
+  .bot-symbol-refresh {
+    display: inline-block;
+    margin-left: 0;
+  }
+
+  ::v-deep .wizard-steps {
+    display: flex;
+    flex-direction: row;
+
+    .ant-steps-item {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .ant-steps-item-title {
+      max-width: 64px;
+      padding-right: 4px;
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: normal;
+    }
+
+    .ant-steps-item-icon {
+      margin-right: 4px;
+    }
+
+    .ant-steps-item-tail {
+      display: block;
+    }
+  }
+
+  ::v-deep .ant-form-item {
+    margin-bottom: 14px;
+  }
+
+  ::v-deep .ant-form-item-label,
+  ::v-deep .ant-form-item-control-wrapper {
+    display: block;
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  ::v-deep .ant-form-item-label {
+    padding-bottom: 4px;
+    line-height: 1.3;
+
+    > label {
+      height: auto;
+      white-space: normal;
+    }
+  }
+
+  ::v-deep .ant-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
 }
 </style>

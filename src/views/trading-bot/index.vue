@@ -963,6 +963,10 @@ export default {
 <style lang="less">
 .wizard-modal,
 .wizard-modal-dark {
+  .ant-modal {
+    max-width: calc(100vw - 32px);
+  }
+
   .ant-modal-content {
     border-radius: 16px;
     overflow: hidden;
@@ -970,6 +974,7 @@ export default {
 
   .ant-modal-body {
     padding: 0;
+    overflow: hidden;
   }
 
   .ant-modal-close-x {
@@ -1108,6 +1113,31 @@ export default {
       &:hover {
         background: #595959;
       }
+    }
+  }
+}
+
+@media (max-width: 575px) {
+  .wizard-modal,
+  .wizard-modal-dark {
+    .ant-modal {
+      top: 0;
+      width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px);
+      padding-bottom: 0;
+      margin: 8px auto;
+    }
+
+    .ant-modal-content {
+      max-height: calc(100vh - 16px);
+      max-height: calc(100dvh - 16px);
+      border-radius: 12px;
+    }
+
+    .ant-modal-close-x {
+      width: 42px;
+      height: 42px;
+      line-height: 42px;
     }
   }
 }

@@ -955,6 +955,7 @@ export default {
     }
   },
   mounted () {
+    this.syncComposerSizing()
     this.loadMarketModules()
     this.seedSymbolOptions()
     this.loadBilling()
@@ -964,11 +965,17 @@ export default {
     this.loadAgentPreflight()
     this.loadAiSkills()
     this.loadUserMemories()
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', this.syncComposerSizing, { passive: true })
+    }
     this.$nextTick(this.resizeComposer)
   },
   beforeDestroy () {
     if (this.symbolSearchTimer) clearTimeout(this.symbolSearchTimer)
     if (this.addWatchSearchTimer) clearTimeout(this.addWatchSearchTimer)
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.syncComposerSizing)
+    }
   },
   methods: {
     quickTaskPromptKey (id) {
@@ -999,6 +1006,18 @@ export default {
       if (value && value !== key) return value
       value = fallback == null ? '' : String(fallback)
       return value.replace(/\{(\w+)\}/g, (_, name) => values[name] == null ? '' : values[name])
+    },
+    syncComposerSizing () {
+      const isPhone = typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(max-width: 575px)').matches
+      const minHeight = isPhone ? 72 : 98
+      const maxHeight = isPhone ? 112 : 236
+
+      this.composerMinHeight = minHeight
+      this.composerMaxHeight = maxHeight
+      this.composerHeight = Math.max(minHeight, Math.min(maxHeight, this.composerHeight || minHeight))
+      this.$nextTick(this.resizeComposer)
     },
     resizeComposer () {
       const el = this.$refs && this.$refs.composerInput
@@ -5966,6 +5985,229 @@ body.realdark .copilot-workbench .empty-mini,
 
   .composer-actions {
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  .copilot-workbench {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: calc(100vh - 88px);
+    height: calc(100dvh - 88px);
+    height: calc(100svh - 88px);
+    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 88px);
+    max-height: calc(100svh - 88px);
+    min-height: 0;
+    overflow: hidden;
+    padding: 6px;
+  }
+
+  .copilot-workbench .chat-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 70fr) minmax(92px, 15fr) minmax(64px, 12fr) minmax(18px, 3fr);
+    order: -1;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .copilot-workbench .left-rail,
+  .copilot-workbench .right-rail {
+    display: none;
+  }
+
+  .copilot-workbench .chat-hero {
+    display: block;
+    grid-row: 1;
+    min-height: 52px !important;
+    padding: 8px 14px !important;
+  }
+
+  .copilot-workbench .messages {
+    grid-row: 2;
+    min-height: 0;
+    padding: 12px 10px;
+    overflow-y: auto;
+  }
+
+  .copilot-workbench .pending-attachments {
+    max-height: 72px;
+    padding: 8px 10px 2px;
+  }
+
+  .copilot-workbench .pending-thumb {
+    width: 76px;
+    height: 50px;
+  }
+
+  .copilot-workbench .composer {
+    display: contents;
+  }
+
+  .copilot-workbench .composer textarea {
+    grid-row: 3;
+    align-self: stretch;
+    width: auto;
+    height: 100% !important;
+    min-height: 0;
+    max-height: none;
+    margin: 6px 10px 4px;
+    padding: 8px 10px;
+    overflow-y: auto !important;
+    line-height: 1.45;
+  }
+
+  .copilot-workbench .composer-foot {
+    display: grid;
+    grid-row: 4;
+    align-self: stretch;
+    grid-template-rows: 30px 28px;
+    min-height: 0;
+    gap: 4px;
+    margin: 4px 10px 2px;
+    overflow: hidden;
+  }
+
+  .copilot-workbench .composer-context-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(148px, 42%);
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .copilot-workbench .context-status {
+    display: inline-flex;
+    min-width: 0;
+    height: 30px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+
+  .copilot-workbench .context-status span,
+  .copilot-workbench .context-status strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copilot-workbench .composer-context-bar .symbol-picker {
+    display: block;
+    min-width: 0;
+  }
+
+  .copilot-workbench .hero-symbol-picker ::v-deep .ant-select-selection {
+    height: 30px !important;
+    border-radius: 7px;
+  }
+
+  .copilot-workbench .hero-symbol-picker ::v-deep .ant-select-selection__rendered {
+    line-height: 28px !important;
+  }
+
+  .copilot-workbench .hero-symbol-picker ::v-deep .ant-select-selection__placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copilot-workbench .composer-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    width: 100%;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .copilot-workbench .composer-actions ::v-deep .ant-btn {
+    width: 100%;
+    height: 28px;
+    min-width: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .copilot-workbench .composer-actions ::v-deep .ant-btn > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .copilot-workbench .composer-actions ::v-deep .ant-btn-primary {
+    grid-column: auto;
+  }
+
+  .copilot-workbench .risk-disclaimer {
+    grid-row: 5;
+    display: -webkit-box;
+    align-self: end;
+    margin: 0 10px calc(3px + env(safe-area-inset-bottom));
+    font-size: 10px;
+    line-height: 1.18;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .copilot-workbench .risk-disclaimer .anticon {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  .copilot-workbench {
+    height: calc(100vh - 96px);
+    height: calc(100dvh - 96px);
+    height: calc(100svh - 96px);
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+    max-height: calc(100svh - 96px);
+    min-height: 0;
+  }
+
+  .copilot-workbench .chat-hero {
+    min-height: 44px !important;
+  }
+
+  .copilot-workbench .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .copilot-workbench .welcome {
+    margin-top: 16px;
+  }
+
+  .copilot-workbench .welcome > .anticon,
+  .copilot-workbench .welcome p {
+    display: none;
+  }
+
+  .copilot-workbench .welcome h3 {
+    margin-top: 0;
+    font-size: 17px;
+  }
+
+  .copilot-workbench .welcome-prompts {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .copilot-workbench .welcome-prompts button {
+    min-height: 62px !important;
+    padding: 9px;
+  }
+
+  .copilot-workbench .composer-actions {
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
   }
 }
 
