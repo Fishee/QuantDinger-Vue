@@ -106,6 +106,25 @@
             <div v-if="botType === 'martingale'" class="form-hint">{{ martingaleBudgetHint }}</div>
           </a-form-model-item>
 
+          <a-form-model-item
+            v-if="botType === 'grid'"
+            ref="fieldCommission"
+            :label="$t('trading-bot.grid.commission')"
+            prop="commission"
+          >
+            <a-input-number
+              v-model="baseForm.commission"
+              :min="0.0001"
+              :max="10"
+              :step="0.01"
+              :precision="4"
+              style="width: 100%"
+              :formatter="v => `${v}%`"
+              :parser="v => v.replace('%', '')"
+            />
+            <div class="form-hint">{{ $t('trading-bot.grid.commissionHint') }}</div>
+          </a-form-model-item>
+
           <a-form-model-item ref="fieldCredentialId" :label="$t('trading-bot.wizard.savedCredential')" prop="credentialId">
             <a-select
               v-model="baseForm.credentialId"
@@ -330,6 +349,12 @@
             <a-descriptions-item :label="capitalLabel">
               ${{ baseForm.initialCapital }}
             </a-descriptions-item>
+            <a-descriptions-item
+              v-if="botType === 'grid'"
+              :label="$t('trading-bot.grid.commission')"
+            >
+              {{ baseForm.commission }}%
+            </a-descriptions-item>
           </a-descriptions>
 
           <h4 style="margin-top: 20px;">{{ $t('trading-bot.wizard.strategyParams') }}</h4>
@@ -529,14 +554,16 @@ export default {
         timeframe: '1h',
         marketType: 'swap',
         leverage: 5,
-        initialCapital: null
+        initialCapital: null,
+        commission: 0.05
       },
       baseRules: {
         botName: [{ required: true, message: this.$t('trading-bot.wizard.botNameReq'), trigger: 'blur' }],
         marketCategory: [{ required: true, message: this.$t('trading-bot.wizard.marketCategory'), trigger: 'change' }],
         credentialId: [{ required: true, message: this.$t('trading-bot.wizard.credentialReq'), trigger: 'change' }],
         symbol: [{ required: true, message: this.$t('trading-bot.wizard.symbolReq'), trigger: 'change' }],
-        initialCapital: [{ required: true, type: 'number', min: 10, max: 1000000, message: this.$t('trading-bot.wizard.capitalReq'), trigger: 'change' }]
+        initialCapital: [{ required: true, type: 'number', min: 10, max: 1000000, message: this.$t('trading-bot.wizard.capitalReq'), trigger: 'change' }],
+        commission: [{ required: true, type: 'number', min: 0.0001, max: 10, message: this.$t('trading-bot.grid.commissionReq'), trigger: 'change' }]
       },
       strategyParams: {},
       riskForm: {
@@ -1111,6 +1138,7 @@ export default {
       this.baseForm.marketType = tc.market_type || 'swap'
       this.baseForm.leverage = tc.leverage || 5
       this.baseForm.initialCapital = tc.initial_capital || 1000
+      this.baseForm.commission = tc.commission != null ? Number(tc.commission) : 0.05
       this.baseForm.credentialId = bot.exchange_config?.credential_id || undefined
       this.currentExchangeId = (bot.exchange_config?.exchange_id || '').toLowerCase()
       if (tc.bot_params && typeof tc.bot_params === 'object') {
@@ -1393,6 +1421,12 @@ export default {
       if (!Number.isFinite(capital) || capital < 10 || capital > 1000000) {
         return { field: 'initialCapital', message: this.$t('trading-bot.wizard.capitalReq') }
       }
+      if (this.botType === 'grid') {
+        const commission = Number(this.baseForm.commission)
+        if (!Number.isFinite(commission) || commission < 0.0001 || commission > 10) {
+          return { field: 'commission', message: this.$t('trading-bot.grid.commissionReq') }
+        }
+      }
       return null
     },
     getBaseStepValidationMessage () {
@@ -1428,7 +1462,8 @@ export default {
         marketCategory: 'fieldMarketCategory',
         credentialId: 'fieldCredentialId',
         symbol: 'fieldSymbol',
-        initialCapital: 'fieldInitialCapital'
+        initialCapital: 'fieldInitialCapital',
+        commission: 'fieldCommission'
       }
       const refName = refMap[field]
       if (!refName) return
@@ -1499,6 +1534,10 @@ export default {
       if (!Number.isFinite(initialCapital) || initialCapital < 10 || initialCapital > 1000000) {
         throw new Error(this.$t('trading-bot.wizard.capitalReq'))
       }
+      const commission = Number(this.baseForm.commission)
+      if (this.botType === 'grid' && (!Number.isFinite(commission) || commission < 0.0001 || commission > 10)) {
+        throw new Error(this.$t('trading-bot.grid.commissionReq'))
+      }
       const strategyParams = this.normalizeStrategyParams(this.strategyParams)
       const scriptParams = { ...strategyParams }
       if (initialCapital > 0) {
@@ -1550,6 +1589,9 @@ export default {
           leverage: leverage,
           trade_direction: tradeDirection,
           initial_capital: initialCapital,
+          ...(this.botType === 'grid'
+            ? { commission }
+            : {}),
           stop_loss_pct: this.botType === 'martingale' ? 0 : this.riskForm.stopLossPct,
           take_profit_pct: this.botType === 'martingale' ? 0 : this.riskForm.takeProfitPct,
           max_position: this.botType === 'martingale' ? 0 : this.riskForm.maxPosition,
