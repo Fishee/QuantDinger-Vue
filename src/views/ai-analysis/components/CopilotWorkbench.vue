@@ -6075,6 +6075,112 @@ body.realdark .copilot-workbench .empty-mini,
   }
 }
 
+@media (max-width: 600px) {
+  .copilot-workbench {
+    display: block;
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    min-height: 0;
+    row-gap: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .left-rail {
+    align-self: start;
+    height: fit-content;
+    min-height: 0;
+    gap: 0;
+    margin-bottom: 8px;
+    overflow: visible;
+  }
+
+  .right-rail {
+    display: none;
+  }
+
+  .sessions-panel {
+    flex: none;
+    height: 172px;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .session-list {
+    max-height: 112px;
+    overflow-y: auto;
+  }
+
+  .chat-panel {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .messages {
+    flex: 0 0 auto;
+    height: clamp(300px, 50dvh, 520px);
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .composer {
+    flex: 0 0 auto;
+    width: 100%;
+    height: ~"min(220px, 38dvh)";
+    min-height: 180px;
+    max-height: 220px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+  }
+
+  .composer textarea {
+    height: 60px !important;
+    min-height: 60px;
+    max-height: 60px;
+    overflow-y: auto !important;
+    padding: 9px 10px;
+  }
+
+  .composer-foot {
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .composer-context-bar {
+    display: block;
+    flex-basis: auto;
+    max-width: none;
+  }
+
+  .composer-context-bar .context-status {
+    display: none;
+  }
+
+  .composer-actions {
+    order: -1;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .composer-actions ::v-deep .ant-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .risk-disclaimer {
+    display: none;
+  }
+}
+
 @media print {
   .copilot-workbench {
     display: block !important;
